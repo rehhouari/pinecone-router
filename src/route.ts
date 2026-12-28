@@ -66,6 +66,10 @@ export const createRoute = (
 	},
 })
 
+function escapeLiteral(value: string): string {
+	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
 /**
  * @param {string} input The route pattern
  * @returns {RegExp} The compiled regular expression for the route
@@ -79,7 +83,7 @@ export function parse(input: string): RegExp {
 		.map((segment) => {
 			// if the segment does not start with ':', return it as a static
 			// path segment
-			if (!segment.startsWith(':')) return '/' + segment
+			if (!segment.startsWith(':')) return '/' + escapeLiteral(segment)
 
 			// extract the parameter name, modifier, and extension (if any) from
 			// the segment
@@ -97,7 +101,7 @@ export function parse(input: string): RegExp {
 			const namedPattern = `(?<${name}>${basePattern})`
 
 			// if the segment has an extension, add it to the pattern
-			const extensionPattern = ext ? `\\.${ext}` : ''
+			const extensionPattern = ext ? `\\.${escapeLiteral(ext)}` : ''
 
 			// combine the named pattern and extension pattern
 			const segmentPattern = namedPattern + extensionPattern
