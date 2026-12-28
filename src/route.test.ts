@@ -22,6 +22,23 @@ describe('match function', () => {
 		expect(match('/foo/bar', '/foo/bar')).toEqual({})
 	})
 
+	test('dots in static segments only match literal dots', () => {
+		expect(match('/api/v1.0/items', '/api/v1x0/items')).toBeUndefined()
+		expect(match('/files/report.pdf', '/files/reportXpdf')).toBeUndefined()
+		expect(match('/api/v1.0/items', '/API/v1.0/items/')).toEqual({})
+	})
+
+	test('parentheses and quantifiers in static routes are literal', () => {
+		expect(match('/docs/intro(v2)', '/docs/intro(v2)')).toEqual({})
+		expect(match('/docs/intro(v2)', '/docs/introv2')).toBeUndefined()
+		expect(match('/tags/c++', '/tags/c++')).toEqual({})
+	})
+
+	test('a parameter with a multi-part extension matches its literal suffix', () => {
+		expect(match('/:name.tar.gz', '/file.tarXgz')).toBeUndefined()
+		expect(match('/:name.tar.gz', '/file.tar.gz')).toEqual({ name: 'file' })
+	})
+
 	// Parameters
 	test('route parameter captures path segment', () => {
 		expect(match('/:title', '/hello')).toEqual({ title: 'hello' })
